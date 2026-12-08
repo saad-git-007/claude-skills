@@ -91,6 +91,33 @@ anything behind it moves).
 - `saturate(145%)` with the blur keeps the colour behind lively instead of grey.
 - For a whole theme built on frosted glass, see `theme-gallery.md` ("Liquid glass").
 
+**Liquid-glass refraction (Chromium, desktop and phone):** the InteliTurf bar bends what scrolls under it, like
+a lens with a thick rim. Code and demo: `web-ui-motion/assets/glass-nav/` (`glass-nav.js` §1, `glass-nav.css`).
+How it works:
+- A canvas draws a **displacement map** at the element's exact size. It is neutral grey in the middle. Within a
+  bezel (`clamp(10px, 32% of the short side, 28px)`) of the rounded rim, each pixel's red/green points inward
+  along the edge normal, with a smoothstep falloff (a convex lip).
+- An SVG `<filter>` (userSpaceOnUse, sRGB) feeds that map to three `feDisplacementMap`s (scale ≤ 64, at 1 / .93 /
+  .86 for red, green and blue) and screens the channels back together, for a slight dispersion at the rim.
+- CSS: `backdrop-filter: url(#lg-N) blur(3px) saturate(175%) brightness(1.04)` on `html.lg .frost[data-refract]`.
+  A ResizeObserver rebuilds the filter only when the size or radius changes (keyed `WxHrR`).
+- **Detect, don't assume:** only Chromium accepts `url()` in `backdrop-filter`. Check the UA brands for Chromium,
+  `CSS.supports('backdrop-filter','url(#x)')`, and not `prefers-reduced-transparency`. Then add `html.lg`.
+- **Fallback that still reads as glass** (Safari, Firefox): a *lighter* frost (`blur(7px) saturate(190%)
+  brightness(1.06)`) plus a thick lit edge made of inset shadows on all four sides (light at the top and sides,
+  dark at the bottom), so content scrolling beneath stays legible through the bar the way it does through the
+  refracting one. A heavy 18 px frost there looked like a different, duller bar.
+- **Where:** the floating nav bar and small static cards over imagery (the hero's legend and status pills). Never
+  on anything that animates, resizes or scrolls inside: the filter is redrawn whenever its backdrop changes. During
+  an animation, keep costly changes out from under it (`web-ui-motion/references/glass-menu.md`).
+- **Edge-lit glass tokens** for every glass surface, refracted or not. They give a fill, a 135° tint, a rim, a top
+  highlight and a 1 px luminous ring. The ring is a `::after` with a 145° gradient (bright top-left, a second
+  catch-light bottom-right) cut to the border with `mask: linear-gradient(#000 0 0) content-box exclude,
+  linear-gradient(#000 0 0)`. Values for dark and light are in `glass-nav.css`. Dark fill 56% (`rgba(12,18,22,.56)`),
+  light 62% white; menus that sit over content get 80% / 84% so their rows read over anything.
+- `prefers-reduced-transparency: reduce` → solid surface, no backdrop filter. `prefers-contrast: more` → the
+  page's lightest surface and a stronger line. `forced-colors` → drop the luminous ring.
+
 ## 5. Ambient page light
 
 One or two very large (900-1,100 px), very faint (7-10% alpha) blooms behind everything, `background-attachment:

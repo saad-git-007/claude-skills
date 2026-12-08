@@ -84,6 +84,29 @@ All of these are implemented in `../assets/surfaces.css` and shown in `../assets
   3 px accent bar.
 - The head row is a well with small uppercase muted-strong labels and `position: sticky; z-index: 1`.
 - Wrap wide tables in their own `overflow-x: auto` container with the border on the container, never the page.
+- **Cap the first (name) column** (`width: 30%`) and let names wrap: in `table-layout: auto` the widest column also
+  takes the spare width, which opened a big gap between short names and the first number column.
+- **On phones, fold secondary columns into second lines** (small, muted) under the main values instead of scrolling
+  sideways; a three-column table fits 360 px.
+- **Every number says what it counts.** A bare total next to minutes was read as something else; "77 members" and
+  "1 household at this spot · 3 in this area" ended the confusion.
+
+## Category breakdowns (several groups per row)
+
+- **A grid of labelled numbers beats stacked colour bars.** With seven groups the owner couldn't tell where one bar
+  segment ended. Columns are the groups (colour dot + name in the header), cells hold the count, the cell tint scales
+  with the value relative to that column's maximum (`color-mix(in srgb, var(--c) calc(var(--a)*100%), …)`, alpha
+  .12-.45), zero shows a faint "–". Measure white text on the strongest tint of the palest group colour.
+- On phones each row becomes a card: name, "41 members · 12 households", then tiles (four per row) with the group
+  name above each number.
+
+## Search (combobox with suggestions)
+
+- A capsule field with a magnifier, a clear (×) button once there is text, and a dropdown panel on a solid fill (not
+  glass: suggestions sit over busy content). Group headings in small caps; the typed part highlighted in the accent.
+- `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`; arrows move, Enter picks the active
+  (or first) option, Escape closes; `mousedown` `preventDefault` on the list keeps focus in the field.
+- Font ≥ 16 px on phones (iOS zoom). Focus state: accent border + 3 px ring, like other fields.
 
 ## Dialogs and popovers
 

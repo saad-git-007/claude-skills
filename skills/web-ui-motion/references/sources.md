@@ -27,6 +27,18 @@ constants instead; install the library only if the project already uses that sta
 | design-md.hyperbrowser.ai | Bring-your-own-key generator, no gallery | No licence file | **None** |
 | neuform.ai | Prompt-to-HTML generator, sibling of Aura | Terms forbid scraping; free tier personal use | **None** beyond Aura |
 
+### Added later: Magic UI (magicui.design), with an MCP server
+
+| Site | What it actually is | Licence / terms | Worth it for |
+|---|---|---|---|
+| magicui.design | ~150 animated React components and effects, distributed through the shadcn registry; Tailwind + `motion` | MIT (magicuidesign/magicui, checked October 2026) | **High** in React + Tailwind projects; elsewhere **technique only**, like the others |
+
+Its MCP server (`@magicuidesign/mcp`, MIT) is installed in Claude Code. Use `searchRegistryItems` /
+`listRegistryItems` to find a component and `getRegistryItem` to read its source and install command, instead of
+guessing an API. The rule above still applies: in a React + Tailwind project, install the component with its shadcn
+command and restyle it to the project's tokens; in a plain CSS or vanilla JS project, read the source through the MCP
+and port the technique and constants (credit the port in the file header, MIT).
+
 Google's DESIGN.md format, which four of these generate, has no way to express motion (an open issue says so),
 which is why they offered nothing here.
 

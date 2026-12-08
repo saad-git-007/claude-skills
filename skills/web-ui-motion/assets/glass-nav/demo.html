@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<!-- zoom lock, layer 1 of 4: maximum-scale=1 + user-scalable=no (layers 2-4: touch-action in CSS, §0 in JS) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Glass nav kit · demo</title>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('gn-theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="glass-nav.css">
+<link rel="stylesheet" href="../scroll-rail/scroll-rail.css">
+<style>
+  /* Demo only. Fonts: the family names resolve to the locally installed Timeless fonts if present. A real site
+     serves subset WOFF2 files instead (references/site-signatures.md §9). */
+  :root{--serif:"Timeless Serif",Georgia,serif;--sans:"Timeless Sans",system-ui,sans-serif}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.018em;margin:0;text-wrap:balance}
+  h1{font-size:clamp(3rem,2rem + 5vw,6.5rem);line-height:.95}
+  h1 em,h2 em{color:var(--accent)}
+  h2{font-size:clamp(2rem,1.4rem + 3vw,3.6rem);line-height:1.05}
+  .wrap{width:min(100% - 40px,1100px);margin-inline:auto}
+  .brand-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b6f5c6,#2ea55a 55%,#132f54)}
+  .brand-word{font:500 21px/1 var(--serif)}
+  /* something vivid to scroll under the bar, so the refraction has something to bend */
+  .hero{min-height:100svh;display:grid;align-content:end;padding:140px 0 72px;
+    background:radial-gradient(700px 420px at 15% 30%,#1f9e89,transparent 70%),radial-gradient(600px 460px at 90% 20%,#3e4989,transparent 70%),radial-gradient(800px 500px at 60% 100%,#b5de2b55,transparent 70%),#05080a;color:#eef3f0}
+  .stripes{height:260px;background:repeating-linear-gradient(90deg,#fde725 0 40px,#35b779 40px 80px,#31688e 80px 120px,#440154 120px 160px)}
+  section{padding:120px 0;border-top:1px solid var(--line)}
+  section p{max-width:56ch;color:var(--ink-2)}
+  .theme-toggle .sun{display:none}
+  [data-theme="light"] .theme-toggle .sun{display:block}
+  [data-theme="light"] .theme-toggle .moon{display:none}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs id="lg-defs"></defs>
+  <symbol id="m-a" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></g></symbol>
+  <symbol id="m-b" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></g></symbol>
+  <symbol id="m-c" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="m5 15.5 4.5-4.5 3.5 3 6.5-7"/><path d="M15.5 7h4v4"/></g></symbol>
+  <symbol id="m-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+</svg>
+
+<!-- ───── the kit's markup: copy from here ───── -->
+<header class="nav-wrap">
+  <div class="nav-scrim" aria-hidden="true"></div>
+  <nav class="nav glass frost" data-refract aria-label="Main">
+    <div class="nav-row">
+      <a class="brand" href="#top" aria-label="Home"><span class="brand-mark"></span><span class="brand-word">Brand</span></a>
+      <ul class="nav-links">
+        <li><a href="#one">How it works</a></li>
+        <li><a href="#two">Dashboard</a></li>
+        <li><a href="#three">Results</a></li>
+        <li class="nav-lens" aria-hidden="true"></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm nav-book" href="#contact">Book a demo</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+          <span class="menu-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="menu-x" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <span class="pop-drop" aria-hidden="true" hidden></span>
+  <div class="menu-pop glass frost" id="navMenu" hidden>
+    <div class="pop-body">
+      <ul class="pop-links">
+        <li class="pop-row" style="--i:0"><a href="#one"><svg class="pop-ico" aria-hidden="true"><use href="#m-a"/></svg>How it works</a></li>
+        <li class="pop-row" style="--i:1"><a href="#two"><svg class="pop-ico" aria-hidden="true"><use href="#m-b"/></svg>Dashboard</a></li>
+        <li class="pop-row" style="--i:2"><a href="#three"><svg class="pop-ico" aria-hidden="true"><use href="#m-c"/></svg>Results</a></li>
+      </ul>
+      <div class="pop-sep pop-row" style="--i:3" aria-hidden="true"></div>
+      <div class="pop-foot">
+        <a class="btn btn-primary pop-book pop-row" style="--i:4" href="#contact"><svg class="pop-ico" aria-hidden="true"><use href="#m-cal"/></svg>Book a demo</a>
+      </div>
+    </div>
+  </div>
+</header>
+<!-- ───── to here ───── -->
+
+<main id="top">
+  <div class="hero" data-rail="Top"><div class="wrap"><h1>Glass that <em>pours.</em></h1><p style="color:#c7d2cd;max-width:40ch">Scroll so the colours pass under the bar. Narrow the window below 980px and press the round button. On a desktop, the rail on the right replaces the scrollbar.</p></div></div>
+  <div class="stripes" aria-hidden="true"></div>
+  <section id="one" data-rail="How it works"><div class="wrap"><h2>How it <em>works</em></h2><p>The bar refracts in Chromium and frosts with a lit edge in Safari and Firefox. The menu is a separate frosted panel that pours out of a drop of glass.</p></div></section>
+  <div class="stripes" aria-hidden="true" style="filter:hue-rotate(90deg)"></div>
+  <section id="two" data-rail="Dashboard"><div class="wrap"><h2>Dash<em>board</em></h2><p>Pinch, double-tap, Ctrl + wheel and Ctrl +/− leave the page at 100%. Ctrl 0 still resets a page zoomed before.</p></div></section>
+  <section id="three" data-rail="Results"><div class="wrap"><h2><em>Results</em></h2><p>Tap the button twice quickly: the morph turns around where it is.</p></div></section>
+  <section id="contact" data-rail="Book a demo"><div class="wrap"><h2>Book a <em>demo</em></h2></div></section>
+</main>
+
+<script src="glass-nav.js" defer></script>
+<script src="../scroll-rail/scroll-rail.js" defer></script>
+<script>
+  /* demo theme toggle with the circular reveal (web-ui-motion pattern 5) */
+  document.querySelector('.theme-toggle').addEventListener('click', function (e) {
+    var root = document.documentElement, next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    var apply = function () { root.dataset.theme = next; try { localStorage.setItem('gn-theme', next); } catch (err) {} };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    var x = e.clientX, y = e.clientY, end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(function () {
+      root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' });
+    });
+  });
+</script>
+<style>::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}</style>
+</body>
+</html>

@@ -1,0 +1,69 @@
+/* Scroll rail (pair with scroll-rail.js). Uses --accent, --ink, --nav-h, --glass-* and the timing tokens from
+   glass-nav.css; the thumb's gradient runs from the brand's light accent to its secondary colour. */
+html.cs{scrollbar-width:none}
+html.cs::-webkit-scrollbar{display:none;width:0;height:0}
+.rail{
+  --rail-thumb:linear-gradient(180deg,#b6f5c6 0%,#6fd18a 30%,#38b28c 62%,#6fb6e0 100%);
+  --rail-glow:rgba(111,209,138,.5);
+  --rail-track:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.085) 50%,rgba(255,255,255,.03));
+  --rail-tick:rgba(255,255,255,.22);
+  position:fixed;z-index:60;right:7px;top:calc(12px + var(--nav-h,64px) + 16px);bottom:16px;width:20px;
+  opacity:.6;transition:opacity var(--t-state,200ms) var(--ease-out,ease);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+[data-theme="light"] .rail{
+  --rail-thumb:linear-gradient(180deg,#43c070 0%,#16924c 32%,#0b6e37 62%,#1f5c9e 100%);
+  --rail-glow:rgba(11,110,55,.35);
+  --rail-track:linear-gradient(180deg,rgba(14,29,46,.03),rgba(14,29,46,.09) 50%,rgba(14,29,46,.03));
+  --rail-tick:rgba(14,29,46,.24);
+}
+.rail:hover,.rail.is-live,.rail.is-drag{opacity:1}
+html.menu-open .rail{opacity:0;pointer-events:none}
+.rail-track{
+  position:absolute;top:0;bottom:0;left:50%;width:4px;translate:-50% 0;border-radius:99px;
+  background:var(--rail-track);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);
+  transition:width var(--t-hover,150ms) var(--ease-out,ease);
+}
+.rail:hover .rail-track,.rail.is-drag .rail-track{width:8px}
+.rail-tick{
+  position:absolute;left:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;padding:0;border:0;
+  background:var(--rail-tick);cursor:pointer;transition:background-color var(--t-state,200ms),width var(--t-hover,150ms) var(--ease-out,ease),margin var(--t-hover,150ms) var(--ease-out,ease);
+}
+.rail-tick::before{content:"";position:absolute;inset:-7px -4px}           /* bigger hit area */
+.rail-tick.on{background:color-mix(in srgb,var(--accent) 75%,transparent)}
+.rail-tick:hover{width:18px;margin-left:-9px;background:var(--accent)}
+.rail-tick span,.rail-label{
+  position:absolute;top:50%;white-space:nowrap;pointer-events:none;border-radius:99px;
+  font:600 11px/1 var(--sans,system-ui);font-variation-settings:"STYL" 0;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);
+  background-color:var(--glass-fill);background-image:var(--glass-tint);border:1px solid var(--glass-rim);
+}
+.rail-tick span{
+  right:calc(100% + 12px);translate:6px -50%;padding:6px 11px;
+  box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 22px rgba(0,0,0,.25);
+  opacity:0;transition:opacity var(--t-hover,150ms),translate var(--t-hover,150ms) var(--ease-out,ease);
+}
+.rail-tick:hover span{opacity:1;translate:0 -50%}
+.rail-thumb{
+  position:absolute;top:0;left:50%;width:6px;margin-left:-3px;border-radius:99px;z-index:2;
+  background:var(--rail-thumb);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.12),0 0 12px var(--rail-glow);
+  cursor:grab;will-change:translate;
+  transition:width var(--t-hover,150ms) var(--ease-out,ease),margin var(--t-hover,150ms) var(--ease-out,ease),box-shadow var(--t-state,200ms);
+}
+.rail-thumb::before{content:"";position:absolute;left:1.5px;right:1.5px;top:3px;height:38%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,0));pointer-events:none}
+.rail-thumb::after{content:"";position:absolute;inset:-8px -7px}            /* bigger grab area */
+.rail:hover .rail-thumb,.rail.is-drag .rail-thumb{width:10px;margin-left:-5px}
+.rail.is-live .rail-thumb,.rail.is-drag .rail-thumb{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.16),0 0 22px var(--rail-glow),0 0 4px var(--rail-glow)}
+.rail.is-drag .rail-thumb{cursor:grabbing}
+.rail-label{
+  right:calc(100% + 14px);translate:8px -50%;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;
+  box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 22px rgba(0,0,0,.28);
+  opacity:0;transition:opacity var(--t-state,200ms),translate var(--t-state,200ms) var(--ease-out,ease);
+}
+.rail-label b{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.rail.is-live .rail-label,.rail.is-drag .rail-label{opacity:1;translate:0 -50%}
+.rail.is-hover-tick .rail-label{opacity:0}
+textarea{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 55%,transparent) transparent}
+@media (prefers-reduced-transparency:reduce){.rail-label,.rail-tick span{background-image:none;background-color:var(--s2)}}
+@media (forced-colors:active){.rail{display:none}html.cs{scrollbar-width:auto}html.cs::-webkit-scrollbar{display:block}}
+@media print{.rail{display:none}}

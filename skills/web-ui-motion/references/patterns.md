@@ -18,6 +18,7 @@ shipped on a production site and works with reduced motion (it shows the final s
 | 11 | Press and arrow micro-interactions | Every button and link | Press `scale: .97` at 120 ms, hover at 200 ms; animate `scale`, not `transform`, so a control's own transform survives. Arrow nudge only with `(hover:hover) and (pointer:fine)` |
 | 12 | Text scramble (`Scramble`) | Short mono labels that change (section codes) | Screen readers get the plain text once (`sr-only`), the scramble is `aria-hidden`. Keep it under ~0.8 s and only on change |
 | 13 | Data that "settles" | A visual that tells the product story (bars starting as noise and settling into signal, once) | Make the start state visible long enough to be seen (hold ~0.5 s) or the effect happens while still invisible |
+| 14 | Reveal per tab, inside scroll containers (plain JS `IntersectionObserver`, root = viewport) | Dashboards with tabs whose panels scroll on desktop and the page scrolls on phones: cards rise in as they come into view; bars grow when their card arrives | Re-arm on every tab show (remove `.seen`, observe again). Hide only under a JS-set class on `<html>` and `prefers-reduced-motion: no-preference`. Stagger by order within one observer batch (70 ms, cap 6), set as `--rd`. **Make the revealed selector at least as specific as the hidden one**: `.reveal-on .hm .hrow:not(.hd)` (0,4,0) beat `.reveal-on .panel .seen` (0,3,0) and left rows invisible forever. Test by scrolling in steps and reading computed opacity |
 
 ## Timing table
 

@@ -1,0 +1,240 @@
+/* Glass nav kit: a floating liquid-glass bar, a glass drop menu for phones and tablets, and the zoom lock.
+   Lifted from the InteliTurf site (inteliturf.netlify.app), where it was measured with CPU throttling and shipped.
+   Pair with glass-nav.js. Rename the tokens to your project's; keep the structure.
+   Breakpoint: the bar collapses to the menu button at 980px; glass-nav.js uses the same number (COLLAPSE). */
+
+/* ───────── tokens (dark default, light override) ───────── */
+:root{
+  --nav-h:64px;
+  --r-pill:999px;
+  --ease-out:cubic-bezier(.16,1,.3,1); --ease-io:cubic-bezier(.65,0,.35,1);
+  --t-press:100ms; --t-hover:150ms; --t-state:200ms; --t-panel:360ms;
+}
+:root,[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#05080a; --s1:#0a0f12; --s2:#10171b;
+  --ink:#eef3f0; --ink-2:#c7d2cd; --muted:#a3b1ab;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --accent:#6fd18a;
+  --btn-a:#6fd38b; --btn-b:#2ea55a; --btn-ink:#03140a; --btn-glow:rgba(70,190,110,.35);
+  --glass-fill:rgba(12,18,22,.56);
+  --glass-tint:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.07));
+  --glass-rim:rgba(255,255,255,.17);
+  --glass-hi:rgba(255,255,255,.38);
+  --glass-shadow:0 18px 50px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.25);
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f3f2ec; --s1:#fbfaf6; --s2:#efeee7;
+  --ink:#0e1d2e; --ink-2:#26374a; --muted:#4b5a69;
+  --line:rgba(14,29,46,.10); --line-2:rgba(14,29,46,.17);
+  --accent:#0b6e37;
+  --btn-a:#138545; --btn-b:#0b6e37; --btn-ink:#ffffff; --btn-glow:rgba(11,110,55,.28);
+  --glass-fill:rgba(255,255,255,.62);
+  --glass-tint:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.25) 40%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.35));
+  --glass-rim:rgba(14,29,46,.10);
+  --glass-hi:rgba(255,255,255,.95);
+  --glass-shadow:0 18px 50px rgba(14,29,46,.14),0 2px 8px rgba(14,29,46,.06);
+}
+
+/* ───────── zoom lock (with the viewport meta and §0 of glass-nav.js) ───────── */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+
+/* ───────── glass: edge-lit everywhere, frosted where something sits behind, refracted in Chromium ───────── */
+.glass{
+  position:relative;isolation:isolate;
+  background-color:var(--glass-fill);
+  background-image:var(--glass-tint);
+  border:1px solid var(--glass-rim);
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(0,0,0,.18),var(--glass-shadow);
+}
+/* luminous rim: bright at the top-left, a second catch-light bottom-right (a 1px ring cut out with a mask) */
+.glass::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 26%,rgba(255,255,255,0) 52%,rgba(255,255,255,.08) 74%,rgba(255,255,255,.34));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+[data-theme="light"] .glass::after{background:linear-gradient(145deg,rgba(255,255,255,1),rgba(255,255,255,.4) 30%,rgba(255,255,255,0) 55%,rgba(14,29,46,.06) 78%,rgba(255,255,255,.7))}
+.frost{-webkit-backdrop-filter:blur(18px) saturate(165%);backdrop-filter:blur(18px) saturate(165%)}
+/* Chromium: glass-nav.js builds one SVG displacement filter per [data-refract] element and sets --lg-filter */
+html.lg .frost[data-refract]{
+  -webkit-backdrop-filter:var(--lg-filter,blur(18px)) blur(3px) saturate(175%) brightness(1.04);
+  backdrop-filter:var(--lg-filter,blur(18px)) blur(3px) saturate(175%) brightness(1.04);
+}
+/* Safari and Firefox can't refract: a lighter frost and a thick lit edge, so what scrolls beneath still reads
+   through the bar the way it does through the refracting one */
+html:not(.lg) .nav.frost{
+  -webkit-backdrop-filter:blur(7px) saturate(190%) brightness(1.06);backdrop-filter:blur(7px) saturate(190%) brightness(1.06);
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(0,0,0,.2),inset 0 12px 16px -12px rgba(255,255,255,.4),inset 0 -12px 18px -14px rgba(0,0,0,.55),inset 12px 0 16px -14px rgba(255,255,255,.22),inset -12px 0 16px -14px rgba(255,255,255,.16),var(--glass-shadow);
+}
+html:not(.lg)[data-theme="light"] .nav.frost{
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(14,29,46,.06),inset 0 12px 16px -12px #fff,inset 0 -12px 18px -14px rgba(14,29,46,.16),inset 12px 0 16px -14px #fff,inset -12px 0 16px -14px rgba(255,255,255,.8),var(--glass-shadow);
+}
+@media (prefers-reduced-transparency:reduce){
+  .glass{background-color:var(--s2);background-image:none}
+  .frost,html.lg .frost[data-refract]{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){.glass{background-color:var(--s1);border-color:var(--line-2)}}
+@media (forced-colors:active){.glass::after{display:none}}
+
+/* ───────── buttons used in the bar and menu ───────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:44px;padding:12px 20px;border-radius:var(--r-pill);border:1px solid transparent;
+  font:600 15px/1 var(--sans,system-ui);text-decoration:none;cursor:pointer;white-space:nowrap;
+  transition:transform var(--t-hover) var(--ease-out),box-shadow var(--t-hover) var(--ease-out),filter var(--t-hover);
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-primary{
+  color:var(--btn-ink);background-color:var(--btn-b);background-image:linear-gradient(180deg,var(--btn-a),var(--btn-b));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 22px var(--btn-glow),0 1px 2px rgba(0,0,0,.2);
+}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn-primary:active{transform:translateY(1px);filter:brightness(.96);transition-duration:var(--t-press)}
+.btn-sm{min-height:40px;padding:10px 16px;font-size:14px}
+.icon-btn{
+  display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--r-pill);
+  border:1px solid var(--line-2);background:transparent;cursor:pointer;color:var(--ink);
+  transition:background-color var(--t-hover),transform var(--t-press);
+}
+.icon-btn:hover{background:var(--s2)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:18px;height:18px}
+
+/* ───────── the bar ───────── */
+.nav-wrap{position:fixed;inset:12px 0 auto;z-index:50;pointer-events:none}
+.nav{pointer-events:auto;width:min(100% - 24px,1240px);margin-inline:auto;border-radius:calc(var(--nav-h) / 2)}
+.nav-row{height:calc(var(--nav-h) - 2px);display:flex;align-items:center;gap:12px;padding:0 10px 0 12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none;padding-right:6px;border-radius:var(--r-pill)}
+.nav-links{position:relative;display:flex;align-items:center;gap:2px;list-style:none;margin:0 auto;padding:4px;border-radius:var(--r-pill)}
+.nav-links a{position:relative;z-index:1;display:block;padding:9px 14px;border-radius:var(--r-pill);font-size:14.5px;font-weight:500;color:var(--ink-2);text-decoration:none;transition:color var(--t-hover)}
+.nav-links a:hover,.nav-links a[aria-current="true"]{color:var(--ink)}
+/* a lens that glides to the section in view (glass-nav.js §2) */
+.nav-lens{
+  position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:var(--r-pill);opacity:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1);
+  transition:translate var(--t-panel) var(--ease-out),width var(--t-panel) var(--ease-out),opacity var(--t-state);
+}
+[data-theme="light"] .nav-lens{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,transparent),color-mix(in srgb,var(--accent) 5%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px color-mix(in srgb,var(--accent) 14%,transparent)}
+.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav-links + .nav-actions{margin-left:0}
+
+/* ───────── menu button: a round glass bead; its three dots fold into a cross ───────── */
+.menu-btn{
+  display:none;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;cursor:pointer;color:var(--ink);
+  border:1px solid var(--glass-rim);
+  background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 52%,rgba(255,255,255,.1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.24);
+  transition:scale var(--t-press) var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+[data-theme="light"] .menu-btn{background:linear-gradient(160deg,#fff,rgba(255,255,255,.62) 52%,rgba(255,255,255,.86));box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(14,29,46,.08),0 4px 14px rgba(14,29,46,.12)}
+.menu-btn:active{scale:.94}
+.menu-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.menu-btn > span{grid-area:1 / 1}
+/* the outer dots slide into the middle one as they go; the cross turns in on a small spring */
+.menu-dots{display:flex;gap:4px}
+.menu-dots i{
+  width:4px;height:4px;border-radius:50%;background:currentColor;
+  transition:opacity 200ms var(--ease-out) 90ms,translate 280ms var(--ease-out) 60ms,scale 280ms var(--ease-out) 60ms;
+}
+.menu-dots i:first-child{--x:8px}
+.menu-dots i:last-child{--x:-8px}
+.menu-btn[aria-expanded="true"] .menu-dots i{opacity:0;translate:var(--x,0) 0;scale:.4;transition-duration:120ms,170ms,170ms;transition-delay:0ms}
+.menu-x{position:relative;width:16px;height:16px}
+.menu-x i{
+  position:absolute;left:0;top:calc(50% - .85px);width:16px;height:1.7px;border-radius:1px;background:currentColor;opacity:0;scale:.2 1;
+  transition:opacity 110ms var(--ease-out),scale 200ms var(--ease-out),rotate 220ms var(--ease-out);
+}
+.menu-btn[aria-expanded="true"] .menu-x i{
+  opacity:1;scale:1;transition-duration:160ms,360ms,440ms;transition-delay:40ms;
+  transition-timing-function:var(--ease-out),cubic-bezier(.34,1.4,.5,1),cubic-bezier(.34,1.4,.5,1);
+}
+.menu-btn[aria-expanded="true"] .menu-x i:first-child{rotate:45deg}
+.menu-btn[aria-expanded="true"] .menu-x i:last-child{rotate:-45deg}
+
+/* ───────── layering inside .nav-wrap: scrim 2 < drop/menu 3 < bar 4. The bar is never dimmed. ───────── */
+.nav{z-index:4}
+.nav-wrap{--pop-fill:rgba(12,18,22,.8)}
+[data-theme="light"] .nav-wrap{--pop-fill:rgba(255,255,255,.84)}
+
+/* the drop: a bead of the menu's glass, the button's size, laid on the circle the menu opens from. It swells out of
+   the bar's lower edge under the button and falls into place; it exists only while the menu opens or closes.
+   No backdrop-filter, and nothing of it ever sits under the bar. */
+.pop-drop[hidden]{display:none}
+.pop-drop{
+  position:fixed;z-index:3;top:var(--drop-y,94px);left:var(--drop-x,0px);width:var(--drop-d,44px);height:var(--drop-d,44px);
+  border-radius:50%;pointer-events:none;opacity:0;transform-origin:50% 0;
+  background-color:var(--pop-fill);background-image:var(--glass-tint);
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 0 0 1px var(--glass-rim);
+}
+
+/* the menu: its own frosted glass (no refraction), as wide as the bar and 8px below it. glass-nav.js copies the
+   bar's box into --pop-x/--pop-y/--pop-w. It opens from a circle the button's size set into its top-right corner,
+   concentric with it (corner radius 32 = 22 + 10). */
+.menu-pop[hidden]{display:none}
+.menu-pop{
+  position:fixed;z-index:3;top:var(--pop-y,84px);left:var(--pop-x,12px);
+  width:var(--pop-w,calc(100vw - 24px));max-height:calc(100dvh - var(--pop-y,84px) - 12px);
+  display:flex;flex-direction:column;border-radius:calc(var(--nav-h) / 2);pointer-events:auto;
+  --glass-fill:var(--pop-fill);
+}
+.pop-body{min-height:0;padding:9px;overflow-y:auto;overscroll-behavior:contain;border-radius:inherit}
+.pop-links{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pop-links a{
+  display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 13px;border-radius:22px;
+  color:var(--ink);text-decoration:none;font:500 16px/1.2 var(--sans,system-ui);font-variation-settings:"STYL" 0;
+  transition:background-color var(--t-hover),scale var(--t-press) var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+.pop-ico{width:20px;height:20px;flex:none;color:var(--ink-2);transition:color var(--t-hover)}
+.pop-links a:hover{background-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pop-links a:active{background-color:color-mix(in srgb,var(--ink) 12%,transparent);scale:.98;transition-duration:var(--t-press)}
+.pop-links a:focus-visible,.pop-book:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* the row in view: a lit pill, wholly inside the panel. Negative row margins cut its rounded ends (a reported bug). */
+.pop-links a[aria-current="true"]{
+  background-image:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.08);
+}
+[data-theme="light"] .pop-links a[aria-current="true"]{background-image:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,transparent),color-mix(in srgb,var(--accent) 4%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px color-mix(in srgb,var(--accent) 14%,transparent)}
+.pop-links a[aria-current="true"] .pop-ico{color:var(--accent)}
+.pop-links a[aria-current="true"]::after{content:"";width:6px;height:6px;margin-left:auto;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pop-sep{height:1px;margin:6px 14px;background:var(--line)}
+.pop-foot{display:grid;gap:6px}
+.pop-book{width:100%;min-height:44px;border-radius:22px;font-size:15.5px;gap:10px}
+.pop-book .pop-ico{width:18px;height:18px;color:inherit}
+
+/* rows settle in as the glass spreads; on close they fade first so only glass runs home */
+@keyframes pop-row-in{from{opacity:0;translate:0 -8px}}
+.menu-pop.open .pop-row{animation:pop-row-in 320ms var(--ease-out) backwards;animation-delay:calc(150ms + var(--i,0) * 22ms)}
+.menu-pop.closing .pop-body{opacity:0;transition:opacity 100ms var(--ease-io)}
+
+/* the page dims under the bar; a tap anywhere outside the menu closes it */
+.nav-scrim{
+  position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
+  background:radial-gradient(140% 90% at 100% 0%,rgba(5,8,10,.6),rgba(5,8,10,.34));
+  transition:opacity 260ms var(--ease-out);-webkit-tap-highlight-color:transparent;
+}
+[data-theme="light"] .nav-scrim{background:radial-gradient(140% 90% at 100% 0%,rgba(14,29,46,.3),rgba(14,29,46,.14))}
+html.menu-open{overflow:hidden}
+html.menu-open .nav-scrim{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){
+  .menu-pop.open .pop-row{animation:none}
+  .menu-dots i,.menu-x i,.nav-scrim{transition:none}
+}
+
+/* ───────── collapse: phones and tablets get the menu button ───────── */
+@media (max-width:980px){
+  .nav-links,.nav-book{display:none}
+  .menu-btn{display:inline-grid}
+  .nav-links + .nav-actions{margin-left:auto}
+  .nav-row{padding-right:9px}
+  .nav-actions .icon-btn{width:44px;height:44px}
+}
+@media (max-width:420px){.nav-row{gap:8px}.nav-actions{gap:6px}}
+/* bar-wide menu: one column on phones, two on tablets, three on short landscape phones so it all fits */
+@media (min-width:600px) and (max-width:980px){.pop-links{grid-template-columns:1fr 1fr;gap:2px 6px}}
+@media (max-height:520px) and (max-width:980px){.pop-links{grid-template-columns:repeat(3,1fr)}}
+@media print{.nav-wrap{display:none}}

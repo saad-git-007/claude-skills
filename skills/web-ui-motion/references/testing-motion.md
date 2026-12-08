@@ -26,6 +26,17 @@ apply to Playwright as well.
   549 px, and the test fixture's short names never showed it. Build layout fixtures from real data, and unlock every
   gated panel: a locked admin panel renders as a lock screen and measures clean.
 
+- **A scripted `.click()` skips hit-testing.** A full-screen button inside a Leaflet control corner worked from
+  `el.click()` and failed for every real user: `all: unset` had reset its `pointer-events` to the corner's `none`.
+  Check `document.elementFromPoint(centre)` is the control, and do one real click through the browser tool
+  (`click_by_uid`), which also counts as a user gesture for the Fullscreen API.
+- **Stuck-invisible content passes "is it in the DOM" tests.** After a scroll-reveal change, scroll the container in
+  steps (a jump straight to the bottom skips elements in between), then assert every revealed element's computed
+  `opacity` is 1.
+- **Measure "no scroll" in a real browser window, not the screen size.** A 1920×1080 browser window gives about
+  994 px of viewport, 1600×900 about 814, 1366×768 about 682. Assert `scrollHeight - clientHeight` of each panel at
+  those sizes.
+
 ## Tests that fail at random
 
 - **Transitions still running.** Reading colours right after a theme switch landed mid-transition: the test passed
@@ -67,3 +78,35 @@ apply to Playwright as well.
   `max-width` rule can pass every test while looking wrong on a small tablet. Test the declared rule across the band.
 - An element with `overflow-y: auto` also scrolls sideways (`overflow-x` becomes `auto`), so page-level `scrollWidth`
   checks can't see a sideways drag inside it. Check that scroller's own `scrollWidth`.
+
+## Measuring smoothness, and testing gestures
+
+From tuning the InteliTurf glass menu (`glass-menu.md`):
+
+- **Count dropped frames under CPU throttling, against the old version.** `../assets/smoothness.mjs` opens a phone
+  context and applies `Emulation.setCPUThrottlingRate`. It records rAF intervals while it clicks open and then
+  close, and prints p50/p95/max, frames over 20 and 33 ms, and long tasks. Serve the previous build on a second
+  port and run both at 6× and 10×. The difference between versions is the signal; absolute numbers vary by machine.
+  Scroll real content under the glass first (`scrollToId`), because the cost depends on what is behind it.
+- **Expect one stall on the first open** (the hidden panel is laid out and rasterised for the first time). Judge
+  runs 2-4.
+- **Find the cause before fixing.** Take a trace (`Tracing.start` with `devtools.timeline` categories) and sum
+  Paint, Layerize and composite times per frame. Then ablate one suspect per run by injecting CSS (`animation:none`
+  on a group, removing a fade, a blur), and keep only the changes that move the count. This is how the ~150 paused
+  scene animations were found: Layerize rose on every frame of an unrelated animation.
+- **Tap latency:** read `PerformanceEventTiming` (`type: 'event'`, `durationThreshold: 16`) for the pointerup/click
+  that opens the menu, and check it doesn't regress.
+- **Film the motion frame by frame:** pause every animation in `document.getAnimations()`, set `currentTime` to
+  points along the timeline and take a screenshot at each. Or slow everything with CDP `Animation.setPlaybackRate`
+  0.1, capture frames, and assemble them with ffmpeg concat using per-frame durations. Look at the first frames of
+  each phase: the blank-box and ghosting bugs live there.
+- **Pinch and double-tap in headless Chromium:** CDP `Input.synthesizePinchGesture` does nothing in headless, even on
+  pages that *can* zoom, so a result of 1 proves nothing. Launch with `--enable-gpu-benchmarking` and use
+  `chrome.gpuBenchmarking.pinchBy`/`tap`/`smoothScrollBy`, or send raw two-finger `Input.dispatchTouchEvent`
+  moves. Always run a control page that can zoom: it must reach > 1. `../assets/zoom-check.mjs` does all of this,
+  plus Ctrl+wheel and Ctrl +/−/0 on desktop.
+- **Idle cost of a canvas effect:** wrap `requestAnimationFrame` for a second after the interaction settles. The
+  count must be 0 (the lawn: 0).
+- **Loops that should wait off screen:** scroll the element out, wait longer than one cycle, and check that
+  `getAnimations({subtree:true})` on it is empty (it rests on its final frame). Then scroll back and check that
+  it plays again.

@@ -150,3 +150,11 @@ a full responsive pass. None of the causes were in the new CSS. They were in the
   44 px, rather than making the pill bigger.
 - **Stop accidental pinch zoom** in an app-like shell with `touch-action: pan-x pan-y` on `body`, but only once text
   is readable at 1×.
+- **A desktop modifier beats the phone rule by specificity.** `.two.wide { grid-template-columns: 1fr 1.3fr }`
+  declared outside the media query kept two columns on phones, because the phone rule only said `.two`. When you add
+  a modifier, repeat it in the phone rule (`.two, .two.wide { … }`).
+- **Wide tables on phones: fold, don't scroll.** Hide secondary columns and show their values as a small second line
+  under the main ones (members under households, km under minutes). Three columns fit 360 px with no sideways scroll.
+- **Presentation layouts that must not scroll** (a 16:9 screen in a meeting): give side panels a measured budget.
+  Each enlargement (bigger fonts, a search bar) was paid for by tightening what sets the row height (the tallest
+  column in a card, usually the big number), not by shrinking the text that was asked to grow.

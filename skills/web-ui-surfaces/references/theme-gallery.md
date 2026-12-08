@@ -87,3 +87,90 @@ body{
 
 Concise copy, readable sizes on phones (body at least 14-15 px, dates 12 px), a realistic scene under a sci-fi UI,
 and seeing a render of every visual change before it shipped.
+
+## 4. Liquid glass without blur (iOS 26 style, over a pink-magenta-cyan ambient)
+
+From a map dashboard whose owner supplied an iOS 26 "Liquid Glass" wallpaper as the brief. It looks frosted but uses
+**no `backdrop-filter`** on the app (blur over a live satellite map made it flicker); only the small login card is
+frosted. Capsule controls, iOS system blue, SF Pro with Inter as the fallback.
+
+```css
+:root{
+ color-scheme:dark;
+ --ink:#f5f5f7; --muted:#cfcfdb; --faint:#babac8;      /* muted ≥ 4.5:1 on every fill, measured over the pink peak */
+ --line:rgba(255,255,255,.10); --edge:rgba(255,255,255,.17);
+ --accent:#7cbcff;              /* iOS blue lifted for text on dark glass */
+ --blue:#0a84ff;                /* system blue: icons, focus rings, selected marks */
+ --accent-deep:#0866d6;         /* button faces with white text (#1272e8 → #0866d6 keeps ≥ 4.5:1 at both ends) */
+ --glass:linear-gradient(135deg,rgba(52,38,80,.66),rgba(18,16,42,.76));   /* header, dock, map overlays */
+ --card-fill:rgba(14,12,32,.66);                        /* under every card: text stayed ≥ 4.5:1 over the pink ribbon */
+ --card:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));
+ --rim:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.3);
+ --lift:0 14px 40px rgba(4,4,20,.45);
+ --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
+}
+body{
+ background-color:#06071a;
+ background-image:
+  radial-gradient(ellipse 34% 30% at 30% 12%,rgba(240,70,120,.62),transparent 70%),
+  radial-gradient(ellipse 40% 34% at 44% 26%,rgba(214,64,160,.48),transparent 72%),
+  radial-gradient(ellipse 38% 40% at 70% 6%,rgba(120,40,160,.55),transparent 72%),
+  radial-gradient(ellipse 46% 26% at 48% 64%,rgba(20,176,214,.42),transparent 70%),
+  radial-gradient(ellipse 40% 50% at 6% 40%,rgba(40,52,170,.55),transparent 72%),
+  radial-gradient(ellipse 50% 40% at 62% 92%,rgba(20,30,90,.7),transparent 72%),
+  linear-gradient(160deg,#10153f 0%,#0b0b2a 45%,#06071a 75%,#030311 100%);
+ background-attachment:fixed;
+}
+.frost{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--rim),var(--lift)}
+.card{background-color:var(--card-fill);background-image:var(--card);border:1px solid var(--line);border-radius:1.5rem;box-shadow:var(--rim)}
+```
+
+### Type and details
+
+- Root size `clamp(15px, min(1.2vw, 2.4vh), 30px)` for 16:9 presentation screens; 16 px on phones. Display weight
+  700-800 with `-.022em` tracking; numbers `tabular-nums`.
+- Header: a blue rounded-square badge with a white map pin, title over a muted subtitle, both centred on each other;
+  tabs centred in a capsule with a gliding pill; secondary toggles visibly smaller than the tabs.
+- Data colours: five saturated rank colours (`#ff7a5c #ffd04a #4fdcff #c39bff #6ff2a6`) plus near-white for "other";
+  pastel category colours used only as tints behind white numbers (checked ≥ 5:1 at the strongest tint).
+
+### What the owner cared about
+
+Large readable numbers on a 16:9 screen, no explanatory paragraphs, labels that say what a number counts ("77
+members", not a bare 77), nothing cramped on phones, and no flicker on the map.
+
+## 5. Jet ground, brand green, edge-lit and refracting glass (InteliTurf product site)
+
+A marketing site for a golf-irrigation product (inteliturf.netlify.app), dark by default with a light toggle. The
+colours come from the product's logo (turf green, fairway navy, water blue) instead of a generic accent. Glass is
+edge-lit everywhere, frosted only over imagery, and refracted in Chromium. Kit and tokens:
+`web-ui-motion/assets/glass-nav/glass-nav.css`.
+
+| Token | Dark | Light | Role |
+|---|---|---|---|
+| `--bg` | `#05080a` | `#f3f2ec` | page: jet with a navy bloom top-left and a green bloom top-right (900/780 px radials) |
+| `--s1`…`--s4` | `#0a0f12 #10171b #172025 #202b31` | `#fbfaf6 #efeee7 #e6e4dc #dcdad1` | surfaces stepping up (dark) / down (light) |
+| `--ink` / `--ink-2` / `--muted` / `--faint` | `#eef3f0 #c7d2cd #a3b1ab #8b9a94` | `#0e1d2e #26374a #4b5a69 #5a6875` | text |
+| `--accent` / `--accent-ink` | `#6fd18a` / `#8fe0a4` | `#0b6e37` / `#0d7a3d` | marks, focus, the italic word in headings |
+| `--water` | `#6fb6e0` | `#1f5c9e` | data and moisture only |
+| button face | `#6fd38b → #2ea55a`, ink `#03140a` | `#138545 → #0b6e37`, ink `#fff` | primary, with a green-tinted glow |
+| `--glass-fill` | `rgba(12,18,22,.56)` | `rgba(255,255,255,.62)` | bar and cards; menus `.8` / `.84` |
+
+Sections that always sit on imagery or deep ground (hero, map plates, footer "soil" `#030806`) keep dark tokens
+in both themes (`.on-dark`).
+
+### Type and details
+
+- Timeless Serif for display (400, `-.018em`, true italic for the one accented word in green); Timeless Sans for text
+  (17 px/1.6, `STYL` 100) and Timeless Sans Grotesk (`STYL` 0) for eyebrows, labels and menu rows
+  (subset kit: `web-ui-motion/references/site-signatures.md` §9).
+- Eyebrows: 12 px caps, `.16em`, green, with a 22 px rule before them.
+- Cards: `--card-fill` + a faint top-lit gradient + 1 px line; on hover (mouse only) a neon comet runs the rim twice
+  and the outline rests aglow.
+- Data colours: viridis (`#fde725 → #440154`) for moisture, never the brand green alone.
+
+### What the owner cared about
+
+The phone bar looking like the desktop one when content scrolls under it (so refraction runs on phones too), a
+menu that feels like liquid glass and is "really fluid", a "futuristic" desktop scrollbar, every claim traceable to
+the product deck, and no links to things they don't want shown.

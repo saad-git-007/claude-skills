@@ -4,6 +4,15 @@
 
 Visual taste is the owner's call, and words like "premium", "glassy" or "bounce" mean different things to
 different people. What worked:
+- **Put the variants in an artifact before building.** A private artifact page (Claude artifacts: `guide` with
+  `intent: "design"`, then follow it) shows every direction side by side in desktop and phone frames, can run
+  hovers and menu morphs live, and gives the owner one link to answer from. Without artifacts, use a local HTML
+  page and send screenshots. Build only the direction that was picked.
+- **What each direction shows:** the same real screen with real content in a desktop frame and a 390 px phone
+  frame. That means the nav and hero, a section heading, a card and the primary button, plus palette swatches, a
+  type specimen, the glass treatment and one line on motion. Name each direction, mark one *(Recommended)*, ask
+  which one (list the names in the question), and record the pick. Iterate by crossing the favourites rather than
+  starting over.
 - **Render 4-5 named variants** of the same real screen (not a mock-up), side by side, same crop: "1 · Aurora",
   "2 · Twilight indigo", "3 · Deep ocean", "4 · Nebula", "5 · Glass edge". Put a table in a README: what each is,
   its brightest point, and muted-text contrast there.
@@ -55,3 +64,9 @@ different people. What worked:
 - Leave recognisable anchors alone: the KPI tiles at the top stayed exactly as they were.
 - Readable text everywhere is non-negotiable: contrast regressions were caught in review and fixed before any render
   was shown, so the choice was only ever between readable options.
+- Remove what explains instead of shows: every caveat paragraph and subtitle on a presentation screen was cut on
+  review. Keep caveats in the conversation or a footnote the owner asks for.
+- Bigger is better on a shared 16:9 screen: the owner asked twice for larger fonts and more room for the key list,
+  and gave up map width (15%) to get it.
+- Owners give a reference image ("this theme"): treat it as the central direction for every screen, including the
+  login page, and check contrast where its brightest colour sits.
