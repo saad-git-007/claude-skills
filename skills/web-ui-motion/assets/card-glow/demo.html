@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card glow demo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="card-glow.css">
+<style>
+  :root{--accent:#6fd18a;--water:#6fb6e0;--ink:#eef3f0;--muted:#a9b6b0;--line:rgba(255,255,255,.08);color-scheme:dark}
+  [data-theme="light"]{--accent:#0b6e37;--water:#1f5c9e;--ink:#0e1d2e;--muted:#4b5a66;--line:rgba(14,29,46,.1);color-scheme:light}
+  body{margin:0;min-height:100vh;font:16px/1.6 system-ui,sans-serif;background:#050506;color:var(--ink);padding:48px 24px}
+  [data-theme="light"] body{background:#f3f1ec}
+  .wrap{max-width:1180px;margin:0 auto;display:grid;gap:22px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{border-radius:24px;padding:28px;border:1px solid var(--line);background-color:#0b1114;
+    --glow-card-bg:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+  [data-theme="light"] .card{background-color:#fbfaf6;--glow-card-bg:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.55))}
+  .card h3{margin:0 0 6px;font-size:22px;font-weight:500}
+  .card p{margin:0;color:var(--muted)}
+  .plate{border-radius:28px;padding:30px;background-color:#070b0d;color:#eef3f0;border:1px solid rgba(255,255,255,.07);display:grid;grid-template-columns:1fr 280px;gap:32px;align-items:center}
+  .plate .pic{height:120px;border-radius:60px;background:linear-gradient(90deg,#fde725,#21918c,#440154)}
+  .plate p{margin:0;color:#b4c1bb}
+  button{justify-self:start;font:inherit;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button type="button" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Toggle theme</button>
+  <div class="grid">
+    <article class="card glow-card"><h3>Water efficiency</h3><p>Hover: the outline runs twice and rests aglow, and a soft light trails the pointer.</p></article>
+    <article class="card glow-card"><h3>Turf consistency</h3><p>Enter from any side: the light starts where the pointer came in.</p></article>
+    <article class="card glow-card"><h3>Labour reduction</h3><p>Leave: the light fades out where it is. Nothing runs at rest.</p></article>
+  </div>
+  <figure class="plate glow-card glow-dark" style="margin:0"><div class="pic"></div><p>An image plate that stays dark in both themes takes <code>glow-dark</code>.</p></figure>
+</div>
+<script src="card-glow.js"></script>
+</body>
+</html>

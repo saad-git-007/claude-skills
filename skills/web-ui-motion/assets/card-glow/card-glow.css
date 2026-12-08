@@ -1,0 +1,55 @@
+/* Card glow: two mouse-only hover details for cards, from the InteliTurf site (2026).
+   1. A neon comet outline: two lights (blue and green, white-hot head) run the rim twice, then it rests aglow.
+   2. A soft light that eases after the pointer across the card (alislam-mcp.org's MCP endpoint card technique).
+   Pair with card-glow.js, which drives the light (--mx, --my, --glow). Touch screens get neither.
+
+   Wiring:
+   - Add class "glow-card" to each card (cards, image plates, rows: anything with a rounded box).
+   - The outline uses BOTH pseudo-elements, so the light is a background layer. If the card has its own
+     background-image, move it into --glow-card-bg so the light can sit on top of it:
+       .card{background-color:#0b1114;--glow-card-bg:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+   - Never use the `background` shorthand on a glow card: it resets background-image and the light vanishes
+     (use background-color). A plate in the demo lost its light exactly this way.
+   - Colours come from --accent and --water when the page has them; override --glow-a/-b/-head for others.
+   - Cards that stay dark in the light theme (image plates on a dark ground) take class "glow-dark". */
+
+@property --neon{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+.glow-card{
+  position:relative;
+  --glow-a:var(--water,#6fb6e0);              /* the first light */
+  --glow-b:var(--accent,#6fd18a);             /* the second light and the resting glow */
+  --glow-head:#d9ffe5;                        /* the white-hot head of the second light */
+  --glow-light:radial-gradient(340px 240px at var(--mx,50%) var(--my,0%),rgb(226 255 236 / calc(var(--glow,0) * .12)),transparent 70%);
+  background-image:var(--glow-light),var(--glow-card-bg,none);
+}
+/* white light doesn't show on a white card: a faint accent tint instead */
+[data-theme="light"] .glow-card:not(.glow-dark){
+  --glow-head:#36c26f;
+  --glow-light:radial-gradient(340px 240px at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--glow-b) calc(var(--glow,0) * 9%),transparent),transparent 70%);
+}
+
+/* the outline: a conic gradient masked to a 1.5 px ring, plus a resting glow */
+.glow-card::before,.glow-card::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;
+  transition:opacity 320ms cubic-bezier(.16,1,.3,1);
+}
+.glow-card::before{
+  padding:1.5px;
+  background:conic-gradient(from var(--neon),transparent 0 16%,var(--glow-a) 32%,transparent 38% 66%,var(--glow-b) 84%,var(--glow-head) 93%,transparent 95%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+.glow-card::after{
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--glow-b) 30%,transparent),0 0 30px -6px color-mix(in srgb,var(--glow-b) 40%,transparent),inset 0 0 26px -14px color-mix(in srgb,var(--glow-b) 55%,transparent);
+}
+[data-theme="light"] .glow-card:not(.glow-dark)::after{
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--glow-b) 26%,transparent),0 0 26px -8px color-mix(in srgb,var(--glow-b) 32%,transparent);
+}
+@keyframes neon{to{--neon:360deg}}
+@media (hover:hover){
+  .glow-card:hover::before,.glow-card:hover::after{opacity:1}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .glow-card:hover::before{animation:neon 3200ms linear 2}   /* twice, then it rests */
+}

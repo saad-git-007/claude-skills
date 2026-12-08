@@ -6,7 +6,7 @@ the core rules: the base style is the finished state, only transform/opacity/cli
 screen, and reduced motion shows the finished page.
 
 Kits in `../assets/`: `glass-nav/` (bar, menu, refraction, zoom lock; see `glass-menu.md`), `scroll-rail/`,
-`lawn/`. The step, scene, strip and card code below is short enough to copy from here.
+`card-glow/`, `lawn/`. The step, scene and strip code below is short enough to copy from here.
 
 ## Contents
 1. Desktop vs phone: what each gets
@@ -14,7 +14,7 @@ Kits in `../assets/`: `glass-nav/` (bar, menu, refraction, zoom lock; see `glass
 3. Scenes that loop while in view (and cost nothing off screen)
 4. A section that assembles from strips as you scroll
 5. Icons that draw in, and a character move on hover (once on touch)
-6. A neon comet outline on card hover
+6. Card hover: a neon comet outline and a light that follows the pointer
 7. The zoom lock
 8. One signature interaction from the product's domain (the lawn)
 9. First paint, type (the Timeless font kit), theme and cache-busting details
@@ -26,7 +26,7 @@ Kits in `../assets/`: `glass-nav/` (bar, menu, refraction, zoom lock; see `glass
 | Nav | glass bar with links and a gliding lens | same bar; links fold into the round glass button and the drop menu |
 | Glass | SVG refraction in Chromium; lit-edge frost elsewhere | the same: refraction runs on phones in Chromium too (the owner wanted the phone bar to look like the desktop one) |
 | Scrollbar | the glowing scroll rail (≥ 720 px, `pointer: fine`) | native overlay scrollbar |
-| Hover details | neon card outline, icon moves on hover (`hover: hover` only) | each icon makes its move once after it draws in (`hover: none`); no neon |
+| Hover details | neon card outline plus a light that trails the pointer, icon moves on hover (`hover: hover` only) | each icon makes its move once after it draws in (`hover: none`); no neon, no light |
 | Steps | number · text · scene in three columns | the scene drops under the text (≤ 560 px) and enters upward instead of from the side |
 | Zoom | Ctrl/⌘ + wheel and Ctrl/⌘ +/− blocked, Ctrl/⌘ 0 allowed | pinch and double-tap blocked |
 | Lawn | grass parts under the mouse, a reading chip follows it | the same under a finger (`touch-action: pan-y` keeps vertical scrolling) |
@@ -235,23 +235,41 @@ after drawing in, since there is no hover.
 }
 ```
 
-## 6. A neon comet outline on card hover
+## 6. Card hover: a neon comet outline and a light that follows the pointer
 
-On hover, two lights (water blue and turf green, with a white-hot head) run around a card's rim twice, then the
-outline rests aglow. A registered angle property animates a conic gradient, masked to a 1.5 px ring. This is
-mouse-only: on touch it would fire on tap and stick.
-```css
-@property --neon{syntax:"<angle>";inherits:false;initial-value:0deg}
-.card::before,.card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity 320ms var(--ease-out)}
-.card::before{padding:1.5px;
-  background:conic-gradient(from var(--neon),transparent 0 16%,var(--water) 32%,transparent 38% 66%,var(--accent) 84%,#d9ffe5 93%,transparent 95%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.card::after{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 0 30px -6px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 0 26px -14px color-mix(in srgb,var(--accent) 55%,transparent)}
-@keyframes neon{to{--neon:360deg}}
-@media (hover:hover){.card:hover::before,.card:hover::after{opacity:1}}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){.card:hover::before{animation:neon 3200ms linear 2}}
-```
+Kit: `../assets/card-glow/` (`card-glow.css`, `card-glow.js`, `demo.html`). Add class `glow-card` to a card.
+Mouse only: on touch, hover fires on tap and sticks, so phones get neither part.
+
+**The outline.** On hover, two lights (water blue and turf green, with a white-hot head) run around the card's rim
+twice, then the outline rests aglow. A registered angle property (`@property --neon`) animates a conic gradient,
+masked to a 1.5 px ring (`::before`). A soft accent box-shadow (`::after`) is the resting glow. The owner later
+asked for the same outline on the image plates ("From scanned points to a prescription"). It works on any rounded
+box, including figures with images: add the selector and `position: relative`.
+
+**The light** (the owner asked for "a mouse hover glow on each card like alislam-mcp.org's MCP endpoint card"):
+a radial sheen (340 × 240 px, white at 12% on dark, fading out by 70%) sits under the content at `--mx/--my`.
+It eases after the pointer: each move restarts a short ease-out, about a 0.6 s `power3` in GSAP's `quickTo`,
+which the kit does with an exponential follow (time constant 150 ms) and no library. Decisions behind it:
+- **Hover-gated, not page-wide.** That site lights its single card wherever the pointer is on the page (clamped
+  just outside the card). With a grid of 11 cards, that would light all of them at once. So the light fades in
+  where the pointer enters (no glide in from a stale spot), follows, and fades out where it leaves.
+- **A background layer, driven from JS.** Both pseudo-elements already carry the outline. Reveal rules
+  (`html.js .reveal-stagger > *{transition:…}`) beat a plain `.card{transition:--glow}` on specificity, which
+  silently killed a CSS fade. So the script writes `--mx`, `--my` (px) and `--glow` (0..1), and the layer is
+  `radial-gradient(… rgb(226 255 236 / calc(var(--glow,0) * .12)) …), <the card's own gradient>`. At rest
+  `--glow` is unset, so nothing changes until the pointer arrives.
+- **Light theme:** white light is invisible on white cards, so it's a faint accent tint at 9%. Cards that stay
+  dark in the light theme (image plates) keep the dark values (`glow-dark`).
+- **Scrolling:** while the page scrolls under a resting pointer, the light is re-aimed so it stays under the
+  pointer (a passive scroll listener exists only while a card is hovered).
+- **Cost:** the loop runs only while a light moves or fades: 0 rAF calls at rest and with the pointer still.
+  With reduced motion the light jumps to the pointer instead of trailing, and the comet doesn't run.
+- **Traps:** a `background:` shorthand on the card resets `background-image` and the light vanishes (use
+  `background-color`); a card with its own gradient must list it after the light (`--glow-card-bg` in the kit).
+
+Checked in Chromium at 1440 px, in both themes: the light starts at the entry point, lags about 120 px behind a
+320 px jump after 60 ms, settles, fades out in about 0.6 s, follows a 40 px scroll exactly, and stays unset after
+a phone tap.
 
 ## 7. The zoom lock
 

@@ -1,6 +1,6 @@
 ---
 name: web-ui-motion
-description: "Tested motion and layout system for websites and web apps: timing and easing tokens, entrances, View Transitions, drawers, loaders, micro-interactions, reduced motion, layouts for every viewport, UI over a WebGL canvas, motion in live apps that poll or stream (AI chat), and test traps. Ready-made kits: a scroll reveal, a morphing bottom dock, a liquid-glass navbar with SVG refraction and a glass drop menu for phones, a desktop scroll rail, a WebGL grass footer as a signature interaction, the zoom lock, steps that thread together on scroll, scenes that loop only in view, and scripts that count dropped frames under CPU throttling. Use whenever the user wants animations, transitions, scroll reveals, hover effects, a phone menu, dock or glass navbar, a landing site that feels premium or alive, locked zoom, UI inspiration from component libraries, or has janky motion, layout problems on phones or landscape, or suspiciously green UI tests, even if they don't say \"motion\"."
+description: "Tested motion and layout system for websites and web apps: timing and easing tokens, entrances, View Transitions, drawers, loaders, micro-interactions, reduced motion, layouts for every viewport, UI over a WebGL canvas, motion in live apps that poll or stream (AI chat), and test traps. Ready-made kits: a scroll reveal, a morphing bottom dock, a liquid-glass navbar with SVG refraction and a glass drop menu for phones, a desktop scroll rail, a card hover glow, a WebGL grass footer as a signature interaction, the zoom lock, steps that thread together on scroll, scenes that loop only in view, and scripts that count dropped frames under CPU throttling. Use whenever the user wants animations, transitions, scroll reveals, hover effects, a phone menu, dock or glass navbar, a landing site that feels premium or alive, locked zoom, UI inspiration from component libraries, or has janky motion, layout problems on phones or landscape, or suspiciously green UI tests, even if they don't say \"motion\"."
 ---
 
 # Web UI motion and layout
@@ -159,7 +159,7 @@ were hiring managers who skim, so scroll hijacking and gimmicks were rejected ev
   it is built that way, the measured performance lessons, how to change it safely, rejected versions.
 - `references/site-signatures.md`: desktop vs phone matrix, steps that arrive, light and thread together
   (scroll-driven + fallback), in-view scene loops that cost nothing off screen, strip-cut section, icons that draw
-  in with hover moves, neon comet card hover, the zoom lock, rules for a domain signature interaction, first-paint
+  in with hover moves, card hover (neon comet outline plus a light that trails the pointer), the zoom lock, rules for a domain signature interaction, first-paint
   and cache-busting details.
 - `assets/`: `motion-base.css` (tokens + patterns 1-15, incl. once-only entrance, launcher morph, working orb,
   Send/Stop pop; generic class names), `motion-helpers.tsx` (React helpers, with
@@ -167,6 +167,8 @@ were hiring managers who skim, so scroll hijacking and gimmicks were rejected ev
 - `assets/glass-nav/`: `glass-nav.css` + `glass-nav.js` + `demo.html`: zoom lock, SVG refraction (Chromium) with
   lit-frost fallback, nav lens, the glass drop menu. Tested: 0-2 dropped frames per open/close at 10× CPU.
 - `assets/scroll-rail/`: the desktop scroll rail (sections from `[data-rail="Name"]`).
+- `assets/card-glow/`: card hover, mouse only: a neon comet runs the rim twice and rests aglow, and a soft light
+  eases after the pointer (class `glow-card`; 0 rAF at rest; demo included).
 - `assets/lawn/`: WebGL2 grass footer, `mountLawn(host, {chip})`; renders only while moving.
 - `assets/smoothness.mjs` (dropped frames under CPU throttling), `assets/zoom-check.mjs` (pinch, double tap,
   Ctrl+wheel/keys). Both need `playwright`; set `CHROME` to use a specific binary.

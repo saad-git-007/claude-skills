@@ -166,7 +166,8 @@ in both themes (`.on-dark`).
   (subset kit: `web-ui-motion/references/site-signatures.md` §9).
 - Eyebrows: 12 px caps, `.16em`, green, with a 22 px rule before them.
 - Cards: `--card-fill` + a faint top-lit gradient + 1 px line; on hover (mouse only) a neon comet runs the rim twice
-  and the outline rests aglow.
+  and the outline rests aglow, and a soft light trails the pointer (`web-ui-motion` `assets/card-glow/`). The map
+  plates get the outline too.
 - Data colours: viridis (`#fde725 → #440154`) for moisture, never the brand green alone.
 
 ### What the owner cared about

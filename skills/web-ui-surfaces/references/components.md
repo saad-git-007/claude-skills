@@ -33,6 +33,10 @@ All of these are implemented in `../assets/surfaces.css` and shown in `../assets
   card's minimum width and widens the page on phones.
 - **Hover glow and card edge:** if a card has a custom edge (a dark ground's luminous border), the hover rule must
   restate it; a generic hover border drops the ground's look.
+- **Showpiece card hover** (marketing pages, mouse only): a neon comet outline plus a soft light that trails the
+  pointer, from `web-ui-motion` `assets/card-glow/`. The light is white at 12% on dark cards and an accent tint at
+  9% on light ones; measure muted text where the light is brightest. Don't set the card's `background`
+  shorthand: it erases the light layer.
 
 ## Panels
 
